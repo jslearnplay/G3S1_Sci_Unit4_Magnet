@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小小磁鐵實驗室｜三上自然單元 4：磁鐵</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            'mag-red': '#E63946',
+            'mag-blue': '#1D6FD8',
+            'paper': '#FAF8F5',
+            'warm-yellow': '#FFD166',
+            'mint': '#2A9D8F',
+            'ink': '#2B3440',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      background-image: radial-gradient(#dfd9ce 1.2px, transparent 1.2px);
+      background-size: 22px 22px;
+      color: #2B3440;
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+
+    /* 手繪筆記本卡片質感 */
+    .notebook-card {
+      background: #FFFFFF;
+      border: 2.5px solid #334155;
+      box-shadow: 5px 5px 0px #CBD5E1;
+      border-radius: 1.25rem;
+    }
+
+    .tab-btn {
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border: 2.5px solid #334155;
+    }
+    .tab-btn.active {
+      transform: translateY(-3px);
+      box-shadow: 0 5px 0 #334155;
+    }
+    .tab-btn:not(.active):hover {
+      transform: translateY(-2px);
+    }
+
+    /* 磁浮上下微幅晃動動畫 */
+    @keyframes floatBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float-bob {
+      animation: floatBob 2.2s ease-in-out infinite;
+    }
+
+    /* 相斥震動動畫 */
+    @keyframes repelPulse {
+      0% { transform: scale(0.8); opacity: 0.9; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+    .repel-ring {
+      animation: repelPulse 0.8s ease-out infinite;
+    }
+
+    /* 閃光特效 */
+    @keyframes sparklePop {
+      0%, 100% { transform: scale(0.9) rotate(0deg); opacity: 0.85; }
+      50% { transform: scale(1.2) rotate(15deg); opacity: 1; }
+    }
+    .animate-sparkle {
+      animation: sparklePop 1.2s ease-in-out infinite;
+    }
+
+    /* 3D 翻翻卡 */
+    .flip-card {
+      perspective: 1000px;
+      cursor: pointer;
+    }
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s cubic-bezier(0.34, 1.2, 0.64, 1);
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-card-inner {
+      transform: rotateY(180deg);
+    }
+    .flip-card-front, .flip-card-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.25rem;
+      border: 2.5px solid #334155;
+    }
+    .flip-card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* 挖空膠帶樣式 */
+    .cloze-blank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 4.5rem;
+      padding: 0.1rem 0.6rem;
+      margin: 0 0.2rem;
+      border-radius: 0.5rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+      border: 2px dashed #E63946;
+      background-color: #FFF1F2;
+      color: #E63946;
+    }
+    .cloze-blank.hidden-ans {
+      background-color: #FFD166;
+      border: 2px solid #334155;
+      color: transparent;
+      position: relative;
+    }
+    .cloze-blank.hidden-ans::after {
+      content: '點我看答案';
+      position: absolute;
+      color: #334155;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* 自訂滑桿樣式 */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 12px;
+      border-radius: 999px;
+      background: #E2E8F0;
+      border: 2px solid #334155;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #E63946;
+      border: 3px solid #334155;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #334155;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #E63946;
+      border: 3px solid #334155;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #334155;
+    }
+
+    /* 語音按鈕 */
+    .tts-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: #FEF3C7;
+      color: #92400E;
+      border: 2px solid #334155;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+      cursor: pointer;
+    }
+    .tts-btn:hover {
+      background: #FDE68A;
+      transform: scale(1.04);
+    }
+    .tts-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* 黑板質感 */
+    .chalkboard {
+      background-color: #1F4E3D;
+      background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 6px solid #8B5A2B;
+      box-shadow: inset 0 0 20px rgba(0,0,0,0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <!-- 頂部導覽與語音朗讀工具列 -->
+  <header class="sticky top-0 z-40 bg-[#FAF8F5]/95 backdrop-blur-md border-b-2 border-slate-700 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+      <!-- 標題區 -->
+      <div class="flex items-center gap-3">
+        <!-- 手繪 U 形磁鐵 Logo SVG -->
+        <svg class="w-11 h-11 shrink-0" viewBox="0 0 64 64" fill="none">
+          <path d="M14 14V34C14 44 22 52 32 52C42 52 50 44 50 34V14" stroke="#334155" stroke-width="14" stroke-linecap="butt"/>
+          <path d="M14 14V34C14 44 22 52 32 52" stroke="#E63946" stroke-width="9" stroke-linecap="butt"/>
+          <path d="M50 14V34C50 44 42 52 32 52" stroke="#1D6FD8" stroke-width="9" stroke-linecap="butt"/>
+          <rect x="7" y="8" width="14" height="9" rx="2" fill="#E2E8F0" stroke="#334155" stroke-width="2.5"/>
+          <rect x="43" y="8" width="14" height="9" rx="2" fill="#E2E8F0" stroke="#334155" stroke-width="2.5"/>
+          <path d="M28 16L32 10L36 16" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M32 10V22" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-black tracking-tight text-slate-800">
+            小小磁鐵實驗室
+          </h1>
+          <p class="text-xs sm:text-sm font-bold text-slate-500">
+            南一版三上自然｜單元 4：磁鐵
+          </p>
+        </div>
+      </div>
+
+      <!-- 語音朗讀工具列 -->
+      <div class="flex flex-wrap items-center justify-center gap-2 bg-white px-3 py-1.5 rounded-2xl border-2 border-slate-700 shadow-sm">
+        <span class="text-xs sm:text-sm font-bold text-slate-700 flex items-center gap-1">
+          🔊 語速：
+        </span>
+        <button onclick="setSpeechRate(0.75)" id="rate-0.75" class="rate-btn px-2.5 py-1 rounded-xl text-xs font-bold border-2 border-slate-700 bg-slate-100 hover:bg-amber-100 transition">
+          慢速 0.75x
+        </button>
+        <button onclick="setSpeechRate(1.0)" id="rate-1.0" class="rate-btn px-2.5 py-1 rounded-xl text-xs font-bold border-2 border-slate-700 bg-warm-yellow text-slate-900 shadow-sm transition">
+          正常 1.0x
+        </button>
+        <button onclick="setSpeechRate(1.25)" id="rate-1.25" class="rate-btn px-2.5 py-1 rounded-xl text-xs font-bold border-2 border-slate-700 bg-slate-100 hover:bg-amber-100 transition">
+          快速 1.25x
+        </button>
+        <button onclick="stopSpeech()" class="px-2.5 py-1 rounded-xl text-xs font-bold border-2 border-slate-700 bg-rose-100 text-rose-800 hover:bg-rose-200 transition">
+          ⏹ 停止
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 四大分頁導覽列 -->
+  <nav class="max-w-6xl mx-auto px-4 mt-6">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <button onclick="switchMainTab(1)" id="main-tab-1" class="tab-btn active bg-mag-red text-white rounded-2xl py-3 px-4 font-black text-base sm:text-lg flex items-center justify-center gap-2">
+        <span>🧲</span> 1. 磁力實驗室
+      </button>
+      <button onclick="switchMainTab(2)" id="main-tab-2" class="tab-btn bg-white text-slate-800 rounded-2xl py-3 px-4 font-black text-base sm:text-lg flex items-center justify-center gap-2 hover:bg-blue-50">
+        <span>⚡</span> 2. 磁極大挑戰
+      </button>
+      <button onclick="switchMainTab(3)" id="main-tab-3" class="tab-btn bg-white text-slate-800 rounded-2xl py-3 px-4 font-black text-base sm:text-lg flex items-center justify-center gap-2 hover:bg-emerald-50">
+        <span>🎒</span> 3. 生活與百寶箱
+      </button>
+      <button onclick="switchMainTab(4)" id="main-tab-4" class="tab-btn bg-white text-slate-800 rounded-2xl py-3 px-4 font-black text-base sm:text-lg flex items-center justify-center gap-2 hover:bg-amber-50">
+        <span>🏆</span> 4. 考前快充＆闖關
+      </button>
+    </div>
+  </nav>
+
+  <!-- 主內容區 -->
+  <main class="max-w-6xl mx-auto px-4 mt-8">
+
+    <!-- ==================== 分頁 1：磁力實驗室 ==================== -->
+    <section id="panel-1" class="tab-panel space-y-8">
+      <!-- 實驗 1：教室物品吸吸看 -->
+      <div class="notebook-card p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="inline-block bg-rose-100 text-mag-red font-black text-xs px-3 py-1 rounded-full border border-mag-red mb-1">活動 1｜實驗 ①</span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800">教室物品吸吸看</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="tts-btn" onclick="speakText('教室物品吸吸看。點擊下面的教室物品，看看磁鐵能不能吸引它們吧！完成後觀察看看，會被吸引的物品有什麼共同點？')">🔊 朗讀</button>
+            <button onclick="resetClassroomExp()" class="px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 border-2 border-slate-700">🔄 重新測試</button>
+          </div>
+        </div>
+        <p class="text-slate-600 font-medium mb-5">點擊下方的教室物品，讓磁鐵靠近測試看看！</p>
+
+        <!-- 8 個教室物品格線 -->
+        <div id="classroom-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+          <!-- JS 動態生成 -->
+        </div>
+
+        <!-- 測試回饋與分類箱 -->
+        <div id="classroom-feedback" class="mb-5 p-3.5 rounded-xl bg-amber-50 border-2 border-amber-300 text-amber-900 font-bold text-center text-sm sm:text-base">
+          👆 請點擊上方的任何一個物品開始測試！
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 p-4">
+            <h3 class="font-black text-emerald-800 mb-2 flex items-center gap-1.5">
+              <span>✅</span> 可以被磁鐵吸引（鐵製品／含鐵）
+            </h3>
+            <div id="bin-magnetic" class="flex flex-wrap gap-2 min-h-[44px]">
+              <span class="text-xs text-emerald-600/70 font-medium self-center">尚未發現物品...</span>
+            </div>
+          </div>
+          <div class="rounded-2xl border-2 border-slate-400 bg-slate-50 p-4">
+            <h3 class="font-black text-slate-700 mb-2 flex items-center gap-1.5">
+              <span>❌</span> 不會被磁鐵吸引（非鐵製品）
+            </h3>
+            <div id="bin-nonmagnetic" class="flex flex-wrap gap-2 min-h-[44px]">
+              <span class="text-xs text-slate-400 font-medium self-center">尚未發現物品...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 完成結論 -->
+        <div id="classroom-conclusion" class="hidden mt-5 p-4 rounded-2xl bg-rose-50 border-2 border-mag-red flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="font-black text-rose-900 text-base sm:text-lg">
+            💡 實驗結論：磁鐵可以吸引<span class="text-mag-red underline decoration-2">鐵製品</span>，這種吸引的力量稱為「<span class="text-mag-red underline decoration-2">磁力</span>」！
+          </div>
+          <button class="tts-btn shrink-0" onclick="speakText('實驗結論：磁鐵可以吸引鐵製品，這種吸引的力量稱為磁力！')">🔊 朗讀結論</button>
+        </div>
+      </div>
+
+      <!-- 實驗 2：隔空與厚度測試台 -->
+      <div class="notebook-card p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="inline-block bg-blue-100 text-mag-blue font-black text-xs px-3 py-1 rounded-full border border-mag-blue mb-1">活動 1｜實驗 ②</span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800">隔空與厚度測試台</h2>
+          </div>
+          <button class="tts-btn" onclick="speakText('隔空與厚度測試台。試著拖動距離滑桿，或是切換不同的阻隔物，觀察磁鐵是不是不用直接接觸也能吸引迴紋針！')">🔊 朗讀</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- 控制區 -->
+          <div class="lg:col-span-5 space-y-5">
+            <div class="bg-slate-50 p-4 rounded-2xl border-2 border-slate-300">
+              <div class="flex justify-between items-center mb-2">
+                <label for="dist-slider" class="font-black text-slate-700">📏 磁鐵與迴紋針的距離</label>
+                <span id="dist-val" class="font-black text-mag-red text-lg">2 公分</span>
+              </div>
+              <input id="dist-slider" type="range" min="0" max="10" step="1" value="2" class="w-full" oninput="updateBarrierExp()">
+              <div class="flex justify-between text-xs font-bold text-slate-400 mt-1">
+                <span>0 cm (緊貼)</span>
+                <span>5 cm</span>
+                <span>10 cm (很遠)</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 p-4 rounded-2xl border-2 border-slate-300">
+              <p class="font-black text-slate-700 mb-3">🧱 選擇中間的阻隔物</p>
+              <div class="flex flex-wrap gap-2" id="barrier-btns">
+                <button onclick="setBarrier('none')" data-barrier="none" class="barrier-btn px-3 py-1.5 rounded-xl text-sm font-bold border-2 border-slate-700 bg-warm-yellow">無阻隔</button>
+                <button onclick="setBarrier('paper')" data-barrier="paper" class="barrier-btn px-3 py-1.5 rounded-xl text-sm font-bold border-2 border-slate-700 bg-white">薄紙張</button>
+                <button onclick="setBarrier('board')" data-barrier="board" class="barrier-btn px-3 py-1.5 rounded-xl text-sm font-bold border-2 border-slate-700 bg-white">薄墊板</button>
+                <button onclick="setBarrier('book')" data-barrier="book" class="barrier-btn px-3 py-1.5 rounded-xl text-sm font-bold border-2 border-slate-700 bg-white">厚課本</button>
+                <button onclick="setBarrier('wood')" data-barrier="wood" class="barrier-btn px-3 py-1.5 rounded-xl text-sm font-bold border-2 border-slate-700 bg-white">厚木板</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SVG 模擬舞台 -->
+          <div class="lg:col-span-7 flex flex-col items-center">
+            <div class="w-full bg-sky-50/70 rounded-2xl border-2 border-slate-700 p-4 relative overflow-hidden">
+              <svg id="barrier-svg" viewBox="0 0 460 210" class="w-full h-48 sm:h-52">
+                <!-- 桌面 -->
+                <rect x="0" y="182" width="460" height="28" fill="#E2E8F0" stroke="#334155" stroke-width="2"/>
+                <!-- 磁力線群組 -->
+                <g id="mag-field-lines" opacity="1">
+                  <path d="M180 65 Q230 105 280 65" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="5 5" fill="none"/>
+                  <path d="M195 75 Q230 120 265 75" stroke="#F59E0B" stroke-width="2.5" stroke-dasharray="4 4" fill="none"/>
+                </g>
+                <!-- 上方長條磁鐵 -->
+                <g id="top-magnet" transform="translate(155, 22)">
+                  <rect x="0" y="0" width="75" height="36" rx="5" fill="#E63946" stroke="#334155" stroke-width="2.5"/>
+                  <rect x="75" y="0" width="75" height="36" rx="5" fill="#1D6FD8" stroke="#334155" stroke-width="2.5"/>
+                  <text x="37" y="25" text-anchor="middle" fill="#FFF" font-weight="900" font-size="18">N</text>
+                  <text x="112" y="25" text-anchor="middle" fill="#FFF" font-weight="900" font-size="18">S</text>
+                </g>
+                <!-- 阻隔物 -->
+                <g id="barrier-graphic"></g>
+                <!-- 迴紋針 -->
+                <g id="test-paperclip" style="transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);" transform="translate(230, 100)">
+                  <path d="M-18 6 C-18 -8, 18 -8, 18 6 C18 16, -12 16, -12 6 C-12 0, 10 0, 10 6" fill="none" stroke="#475569" stroke-width="4" stroke-linecap="round"/>
+                </g>
+              </svg>
+            </div>
+            <div id="barrier-status" class="w-full mt-3 p-3 rounded-xl font-bold text-center text-sm sm:text-base border-2 bg-emerald-50 border-emerald-500 text-emerald-900">
+              ✨ 磁力成功穿透！磁鐵不用直接接觸，隔著一段距離也能吸引迴紋針。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 實驗 3：磁力強弱測量台 -->
+      <div class="notebook-card p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="inline-block bg-amber-100 text-amber-800 font-black text-xs px-3 py-1 rounded-full border border-amber-500 mb-1">活動 1｜實驗 ③</span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800">磁力強弱測量台（平行推進實驗）</h2>
+          </div>
+          <button class="tts-btn" onclick="speakText('磁力強弱測量台。拖動滑桿，把長條形磁鐵平行往上推進，觀察哪一個部位的迴紋針最先被吸住！')">🔊 朗讀</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7">
+            <div class="bg-slate-50 rounded-2xl border-2 border-slate-700 p-4">
+              <svg viewBox="0 0 460 220" class="w-full h-52 sm:h-56">
+                <!-- 刻度線 -->
+                <line x1="30" y1="35" x2="430" y2="35" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="6 4"/>
+                <text x="20" y="25" fill="#64748B" font-size="12" font-weight="700">迴紋針起跑線</text>
+                <!-- 5 根迴紋針 -->
+                <g id="clip-0" style="transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);" transform="translate(110, 35)">
+                  <rect x="-5" y="0" width="10" height="32" rx="5" fill="none" stroke="#475569" stroke-width="3.5"/>
+                  <text x="0" y="-8" text-anchor="middle" font-size="11" font-weight="800" fill="#E63946">左端</text>
+                </g>
+                <g id="clip-1" style="transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);" transform="translate(170, 35)">
+                  <rect x="-5" y="0" width="10" height="32" rx="5" fill="none" stroke="#475569" stroke-width="3.5"/>
+                </g>
+                <g id="clip-2" style="transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);" transform="translate(230, 35)">
+                  <rect x="-5" y="0" width="10" height="32" rx="5" fill="none" stroke="#475569" stroke-width="3.5"/>
+                  <text x="0" y="-8" text-anchor="middle" font-size="11" font-weight="800" fill="#64748B">中間</text>
+                </g>
+                <g id="clip-3" style="transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);" transform="translate(290, 35)">
+                  <rect x="-5" y="0" width="10" height="32" rx="5" fill="none" stroke="#475569" stroke-width="3.5"/>
+                </g>
+                <g id="clip-4" style="transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);" transform="translate(350, 35)">
+                  <rect x="-5" y="0" width="10" height="32" rx="5" fill="none" stroke="#475569" stroke-width="3.5"/>
+                  <text x="0" y="-8" text-anchor="middle" font-size="11" font-weight="800" fill="#1D6FD8">右端</text>
+                </g>
+
+                <!-- 推進的長條磁鐵 -->
+                <g id="push-magnet" transform="translate(95, 165)">
+                  <rect x="0" y="0" width="135" height="38" rx="6" fill="#E63946" stroke="#334155" stroke-width="2.5"/>
+                  <rect x="135" y="0" width="135" height="38" rx="6" fill="#1D6FD8" stroke="#334155" stroke-width="2.5"/>
+                  <text x="40" y="26" text-anchor="middle" fill="#FFF" font-weight="900" font-size="20">N</text>
+                  <text x="230" y="26" text-anchor="middle" fill="#FFF" font-weight="900" font-size="20">S</text>
+                </g>
+              </svg>
+
+              <div class="mt-3 px-2">
+                <div class="flex justify-between text-sm font-black text-slate-700 mb-1">
+                  <span>⬆️ 向上推進磁鐵</span>
+                  <span id="push-status" class="text-mag-red">尚未靠近</span>
+                </div>
+                <input id="push-slider" type="range" min="0" max="100" value="0" class="w-full" oninput="updatePushExp()">
+              </div>
+            </div>
+          </div>
+
+          <!-- 結論與迷思破解 -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="p-4 rounded-2xl bg-emerald-50 border-2 border-emerald-600">
+              <h3 class="font-black text-emerald-900 mb-2 flex items-center justify-between">
+                <span>📌 磁力強弱重點</span>
+                <button class="tts-btn" onclick="speakText('磁鐵兩端的磁力較強，稱為磁極，分別為N極和S極；中間的磁力較弱。磁鐵可以吸起愈多的迴紋針，表示磁力愈強。')">🔊</button>
+              </h3>
+              <ul class="text-sm font-bold text-emerald-900 space-y-1.5 list-disc pl-5">
+                <li>磁鐵<span class="text-mag-red">兩端</span>磁力較強，稱為「<span class="text-mag-red">磁極</span>」（N 極與 S 極）。</li>
+                <li>磁鐵<span class="text-slate-600">中間</span>的磁力較弱。</li>
+                <li>可吸起愈多迴紋針，表示磁力愈強。</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-500">
+              <h3 class="font-black text-amber-900 mb-1.5 flex items-center justify-between">
+                <span>🚨 科學迷思破解！</span>
+                <button class="tts-btn" onclick="speakText('科學迷思破解！磁鐵的磁力強弱，和磁鐵的形狀、大小、重量都沒有關係喔！大塊的磁鐵不一定比較強！')">🔊</button>
+              </h3>
+              <p class="text-sm font-bold text-amber-900 leading-relaxed">
+                大塊或比較重的磁鐵，磁力一定比較強嗎？<br>
+                <span class="text-mag-red font-black">錯！</span>磁鐵的磁力強弱與它的<span class="underline decoration-2">形狀、大小、重量</span>都<strong>沒有關係</strong>！
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 2：磁極大挑戰 ==================== -->
+    <section id="panel-2" class="tab-panel hidden space-y-8">
+      <!-- 實驗 1：萬用磁極模擬器 -->
+      <div class="notebook-card p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="inline-block bg-blue-100 text-mag-blue font-black text-xs px-3 py-1 rounded-full border border-mag-blue mb-1">活動 2｜實驗 ①</span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800">萬用磁極模擬器</h2>
+          </div>
+          <button class="tts-btn" onclick="speakText('萬用磁極模擬器。試著切換不同形狀的磁鐵，翻轉磁極後按下靠近測試，觀察同極相斥、異極相吸的現象吧！')">🔊 朗讀</button>
+        </div>
+
+        <!-- 形狀切換 -->
+        <div class="flex flex-wrap items-center gap-2 mb-5">
+          <span class="font-black text-slate-700 text-sm">選擇形狀：</span>
+          <button onclick="setSimShape('bar')" id="shape-bar" class="shape-btn px-4 py-1.5 rounded-xl font-bold text-sm border-2 border-slate-700 bg-warm-yellow">長條形磁鐵</button>
+          <button onclick="setSimShape('u')" id="shape-u" class="shape-btn px-4 py-1.5 rounded-xl font-bold text-sm border-2 border-slate-700 bg-white">U 形（馬蹄形）</button>
+          <button onclick="setSimShape('mix')" id="shape-mix" class="shape-btn px-4 py-1.5 rounded-xl font-bold text-sm border-2 border-slate-700 bg-white">圓形 ＋ 長條形</button>
+        </div>
+
+        <!-- 模擬舞台 -->
+        <div class="bg-slate-50 rounded-2xl border-2 border-slate-700 p-4 relative overflow-hidden">
+          <svg id="pole-sim-svg" viewBox="0 0 520 190" class="w-full h-44 sm:h-48">
+            <!-- 特效層 -->
+            <g id="sim-effect" opacity="0"></g>
+            <!-- 左磁鐵 -->
+            <g id="sim-left" style="transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);" transform="translate(80, 70)"></g>
+            <!-- 右磁鐵 -->
+            <g id="sim-right" style="transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);" transform="translate(300, 70)"></g>
+          </svg>
+        </div>
+
+        <!-- 操作按鈕 -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
+          <button onclick="flipSimMagnet('left')" class="px-4 py-2 rounded-xl font-bold border-2 border-slate-700 bg-white hover:bg-slate-100 shadow-sm">🔄 翻轉左磁鐵</button>
+          <button onclick="runPoleSim()" class="px-6 py-2.5 rounded-xl font-black text-white border-2 border-slate-700 bg-mag-blue hover:bg-blue-700 shadow-md text-base">🧲 靠近測試！</button>
+          <button onclick="flipSimMagnet('right')" class="px-4 py-2 rounded-xl font-bold border-2 border-slate-700 bg-white hover:bg-slate-100 shadow-sm">🔄 翻轉右磁鐵</button>
+        </div>
+
+        <div id="sim-result" class="mt-4 p-3.5 rounded-xl bg-blue-50 border-2 border-blue-300 text-blue-900 font-black text-center">
+          點擊「靠近測試！」看看兩塊磁鐵會發生什麼事？
+        </div>
+      </div>
+
+      <!-- 實驗 2：磁浮吸管疊疊樂 -->
+      <div class="notebook-card p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="inline-block bg-purple-100 text-purple-800 font-black text-xs px-3 py-1 rounded-full border border-purple-500 mb-1">活動 2｜實驗 ②</span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800">磁浮吸管疊疊樂</h2>
+          </div>
+          <button class="tts-btn" onclick="speakText('磁浮吸管疊疊樂。把環形磁鐵一個接一個套入吸管，如果相鄰兩面都是同極相斥，磁鐵就會神奇地漂浮起來！試著疊出最高的磁浮塔吧！')">🔊 朗讀</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <!-- 吸管舞台 -->
+          <div class="md:col-span-6 bg-amber-50/60 rounded-2xl border-2 border-slate-700 p-4 flex flex-col items-center">
+            <svg id="straw-svg" viewBox="0 0 260 280" class="w-full max-w-[260px] h-64">
+              <!-- 吸管與黃色底座 -->
+              <rect x="122" y="25" width="16" height="225" rx="6" fill="#FDE047" stroke="#334155" stroke-width="2.5"/>
+              <path d="M75 260 L110 238 L150 238 L185 260 Z" fill="#FACC15" stroke="#334155" stroke-width="2.5" stroke-linejoin="round"/>
+              <!-- 環形磁鐵群組 -->
+              <g id="straw-rings"></g>
+            </svg>
+            <div class="mt-2 flex items-center gap-4 text-sm font-black">
+              <span class="bg-white px-3 py-1 rounded-full border-2 border-slate-700">已套入：<span id="ring-count" class="text-mag-blue">0</span> / 4 顆</span>
+              <span class="bg-white px-3 py-1 rounded-full border-2 border-slate-700">磁鐵塔高度：<span id="ring-height" class="text-mag-red">0</span> cm</span>
+            </div>
+          </div>
+
+          <!-- 控制面板 -->
+          <div class="md:col-span-6 space-y-4">
+            <div class="p-4 rounded-2xl bg-slate-50 border-2 border-slate-300">
+              <p class="font-black text-slate-800 mb-3">選擇下一顆環形磁鐵的朝向：</p>
+              <div class="grid grid-cols-2 gap-3 mb-4">
+                <button onclick="selectRingOrientation('N')" id="orient-N" class="p-3 rounded-xl border-2 border-slate-700 bg-rose-100 font-black text-rose-900 flex flex-col items-center gap-1 shadow-sm">
+                  <div class="w-14 h-4 bg-mag-red border-2 border-slate-700 rounded-t-md"></div>
+                  <div class="w-14 h-4 bg-mag-blue border-2 border-slate-700 rounded-b-md -mt-1"></div>
+                  <span class="text-sm mt-1">紅面 (N) 朝上</span>
+                </button>
+                <button onclick="selectRingOrientation('S')" id="orient-S" class="p-3 rounded-xl border-2 border-slate-700 bg-white font-black text-blue-900 flex flex-col items-center gap-1">
+                  <div class="w-14 h-4 bg-mag-blue border-2 border-slate-700 rounded-t-md"></div>
+                  <div class="w-14 h-4 bg-mag-red border-2 border-slate-700 rounded-b-md -mt-1"></div>
+                  <span class="text-sm mt-1">藍面 (S) 朝上</span>
+                </button>
+              </div>
+              <div class="flex gap-3">
+                <button onclick="addRingToStraw()" id="add-ring-btn" class="flex-1 py-2.5 rounded-xl font-black text-white bg-mint hover:bg-teal-700 border-2 border-slate-700 shadow-sm">
+                  ⬇️ 套入吸管
+                </button>
+                <button onclick="clearStraw()" class="px-4 py-2.5 rounded-xl font-bold bg-white hover:bg-slate-100 border-2 border-slate-700">
+                  🗑️ 清空
+                </button>
+              </div>
+            </div>
+            <div id="straw-msg" class="p-3.5 rounded-xl bg-purple-50 border-2 border-purple-300 text-purple-900 font-bold text-sm">
+              🎯 挑戰目標：讓 4 顆磁鐵全部「同極相斥」，疊出最高的漂浮磁鐵塔！
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 挑戰 3：神祕磁鐵偵探 -->
+      <div class="notebook-card p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="inline-block bg-emerald-100 text-emerald-800 font-black text-xs px-3 py-1 rounded-full border border-emerald-500 mb-1">活動 2｜推理挑戰 ③</span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800">神祕磁鐵偵探</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button class="tts-btn" onclick="speakText('神祕磁鐵偵探。這塊磁鐵被紙套包住了，請用你手上的已知磁鐵去靠近A端或B端，觀察相吸或相斥，推理出哪一端是N極，哪一端是S極！')">🔊 朗讀</button>
+            <button onclick="initDetective()" class="px-3 py-1.5 rounded-full text-xs font-bold bg-warm-yellow border-2 border-slate-700">🎲 出新題目</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 rounded-2xl border-2 border-slate-700 p-4 mb-4">
+          <svg viewBox="0 0 520 150" class="w-full h-36 sm:h-40">
+            <!-- 測試磁鐵 -->
+            <g id="det-tester" style="transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);" transform="translate(40, 55)">
+              <rect x="0" y="0" width="60" height="36" rx="4" fill="#1D6FD8" stroke="#334155" stroke-width="2.5"/>
+              <rect x="60" y="0" width="60" height="36" rx="4" fill="#E63946" stroke="#334155" stroke-width="2.5"/>
+              <text id="det-tester-l" x="30" y="25" text-anchor="middle" fill="#FFF" font-weight="900" font-size="18">S</text>
+              <text id="det-tester-r" x="90" y="25" text-anchor="middle" fill="#FFF" font-weight="900" font-size="18">N</text>
+            </g>
+
+            <!-- 神祕磁鐵 -->
+            <g id="det-mystery" style="transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);" transform="translate(270, 55)">
+              <!-- 揭曉後的真實底層 -->
+              <rect id="det-real-a" x="0" y="0" width="90" height="36" rx="4" fill="#E63946" stroke="#334155" stroke-width="2.5"/>
+              <rect id="det-real-b" x="90" y="0" width="90" height="36" rx="4" fill="#1D6FD8" stroke="#334155" stroke-width="2.5"/>
+              <text id="det-real-ta" x="45" y="25" text-anchor="middle" fill="#FFF" font-weight="900" font-size="18">N</text>
+              <text id="det-real-tb" x="135" y="25" text-anchor="middle" fill="#FFF" font-weight="900" font-size="18">S</text>
+              <!-- 遮罩紙套 -->
+              <g id="det-sleeve">
+                <rect x="-2" y="-2" width="184" height="40" rx="6" fill="#64748B" stroke="#334155" stroke-width="2.5"/>
+                <circle cx="24" cy="18" r="11" fill="#FDE047" stroke="#334155" stroke-width="2"/>
+                <text x="24" y="23" text-anchor="middle" fill="#334155" font-weight="900" font-size="14">A</text>
+                <text x="90" y="25" text-anchor="middle" fill="#FFF" font-weight="900" font-size="18">？ 神祕磁鐵 ？</text>
+                <circle cx="156" cy="18" r="11" fill="#BAE6FD" stroke="#334155" stroke-width="2"/>
+                <text x="156" y="23" text-anchor="middle" fill="#334155" font-weight="900" font-size="14">B</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 偵探操作按鈕 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white p-4 rounded-2xl border-2 border-slate-300 space-y-2">
+            <p class="font-black text-slate-700 text-sm">步驟 1：選擇已知磁極靠近測試</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="testMystery('N')" class="flex-1 py-2 px-3 rounded-xl font-bold text-white bg-mag-red hover:bg-red-700 border-2 border-slate-700 text-sm">用 N 極靠近 A 端</button>
+              <button onclick="testMystery('S')" class="flex-1 py-2 px-3 rounded-xl font-bold text-white bg-mag-blue hover:bg-blue-700 border-2 border-slate-700 text-sm">用 S 極靠近 A 端</button>
+            </div>
+            <p id="det-clue" class="text-sm font-bold text-slate-600 pt-1">🔍 請按上方按鈕進行測試觀察！</p>
+          </div>
+
+          <div class="bg-white p-4 rounded-2xl border-2 border-slate-300 space-y-2">
+            <p class="font-black text-slate-700 text-sm">步驟 2：推理出答案並揭曉</p>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="guessMystery('NS')" class="flex-1 py-2 px-3 rounded-xl font-bold bg-amber-100 hover:bg-amber-200 border-2 border-slate-700 text-sm">A 是 N 極、B 是 S 極</button>
+              <button onclick="guessMystery('SN')" class="flex-1 py-2 px-3 rounded-xl font-bold bg-amber-100 hover:bg-amber-200 border-2 border-slate-700 text-sm">A 是 S 極、B 是 N 極</button>
+            </div>
+            <p id="det-result" class="text-sm font-black pt-1 min-h-[24px]"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 3：生活與百寶箱 ==================== -->
+    <section id="panel-3" class="tab-panel hidden space-y-8">
+      <!-- 實驗 6：加鐵片承重實驗 -->
+      <div class="notebook-card p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="inline-block bg-emerald-100 text-emerald-800 font-black text-xs px-3 py-1 rounded-full border border-emerald-500 mb-1">活動 3｜實驗 6</span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800">加鐵片承重實驗</h2>
+          </div>
+          <button class="tts-btn" onclick="speakText('實驗六，加鐵片承重實驗。切換沒有加鐵片，或是兩面各加一片鐵片，再一本一本放入自然課本，看看哪一種方式能吸住比較重的物品！')">🔊 朗讀</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- 黑板模擬區 -->
+          <div class="lg:col-span-7">
+            <div class="chalkboard rounded-2xl p-4 relative h-64 overflow-hidden">
+              <!-- 白色粉筆水平線 -->
+              <div class="absolute left-4 right-4 top-12 border-t-2 border-dashed border-white/80">
+                <span class="text-xs font-bold text-white/80 bg-[#1F4E3D] px-1">粉筆水平線</span>
+              </div>
+
+              <!-- 磁鐵與塑膠袋群組 -->
+              <div id="bag-assembly" class="absolute left-1/2 -translate-x-1/2 flex flex-col items-center transition-all duration-700 ease-in" style="top: 38px;">
+                <!-- 磁鐵 (+ 鐵片) -->
+                <div class="flex items-center justify-center relative z-10">
+                  <div id="iron-plate-top" class="hidden w-16 h-2 bg-slate-300 border border-slate-700 rounded-t-sm -mb-0.5"></div>
+                </div>
+                <div class="flex items-center justify-center relative z-10">
+                  <div id="iron-plate-left" class="hidden w-2.5 h-7 bg-slate-300 border-2 border-slate-700 rounded-l-sm"></div>
+                  <div class="w-16 h-6 bg-slate-800 border-2 border-slate-400 rounded-sm flex items-center justify-center text-[10px] font-bold text-white">磁鐵</div>
+                  <div id="iron-plate-right" class="hidden w-2.5 h-7 bg-slate-300 border-2 border-slate-700 rounded-r-sm"></div>
+                </div>
+
+                <!-- 透明塑膠袋與課本 -->
+                <div class="w-32 h-36 -mt-2 bg-white/20 border-2 border-white/70 rounded-b-xl backdrop-blur-[1px] flex flex-col-reverse items-center justify-start p-2 gap-1">
+                  <div id="books-in-bag" class="w-full flex flex-col-reverse gap-1"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 控制與原理 -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="bg-slate-50 p-4 rounded-2xl border-2 border-slate-300 space-y-3">
+              <p class="font-black text-slate-700 text-sm">1. 選擇磁鐵裝置：</p>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="setIronMode(false)" id="iron-off-btn" class="py-2 px-3 rounded-xl font-bold text-sm border-2 border-slate-700 bg-warm-yellow">沒有加鐵片</button>
+                <button onclick="setIronMode(true)" id="iron-on-btn" class="py-2 px-3 rounded-xl font-bold text-sm border-2 border-slate-700 bg-white">兩面各加鐵片</button>
+              </div>
+              <p class="font-black text-slate-700 text-sm pt-1">2. 放入自然課本（目前已放 <span id="book-count" class="text-mag-red text-base">0</span> 本）：</p>
+              <div class="flex gap-2">
+                <button onclick="addBook()" class="flex-1 py-2.5 rounded-xl font-black text-white bg-mag-blue hover:bg-blue-700 border-2 border-slate-700">📘 放入 1 本課本</button>
+                <button onclick="resetIronExp()" class="px-4 py-2.5 rounded-xl font-bold bg-white hover:bg-slate-100 border-2 border-slate-700">🔄 重來</button>
+              </div>
+            </div>
+
+            <div id="iron-status" class="p-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-500 text-emerald-900 font-bold text-sm">
+              💡 原理：加裝在磁鐵上的鐵片，因為受到磁鐵影響而產生「<strong>暫時磁性</strong>」，提升吸附力，所以能吸住更重的物品（如門擋、磁鐵置物盒）！
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 生活磁鐵尋寶卡（6 張 3D 翻翻卡） -->
+      <div class="notebook-card p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+          <div>
+            <span class="inline-block bg-amber-100 text-amber-800 font-black text-xs px-3 py-1 rounded-full border border-amber-500 mb-1">活動 3｜生活應用</span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800">生活磁鐵尋寶卡（點擊翻面看原理）</h2>
+          </div>
+        </div>
+        <div id="life-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- JS 動態生成 6 張翻翻卡 -->
+        </div>
+      </div>
+
+      <!-- 妙博士與自然百寶箱（5 個分頁小劇場） -->
+      <div class="notebook-card p-5 sm:p-7">
+        <div class="mb-4">
+          <span class="inline-block bg-purple-100 text-purple-800 font-black text-xs px-3 py-1 rounded-full border border-purple-500 mb-1">延伸科普</span>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-800">妙博士與自然百寶箱</h2>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-5" id="pedia-tabs">
+          <button onclick="switchPedia(0)" class="pedia-btn px-3.5 py-2 rounded-xl font-bold text-sm border-2 border-slate-700 bg-warm-yellow">🧭 懸掛磁鐵與指北針</button>
+          <button onclick="switchPedia(1)" class="pedia-btn px-3.5 py-2 rounded-xl font-bold text-sm border-2 border-slate-700 bg-white">🌍 接觸力 vs 超距力</button>
+          <button onclick="switchPedia(2)" class="pedia-btn px-3.5 py-2 rounded-xl font-bold text-sm border-2 border-slate-700 bg-white">🔥 永久 vs 暫時磁鐵</button>
+          <button onclick="switchPedia(3)" class="pedia-btn px-3.5 py-2 rounded-xl font-bold text-sm border-2 border-slate-700 bg-white">🕊️ 鴿子不會迷路</button>
+          <button onclick="switchPedia(4)" class="pedia-btn px-3.5 py-2 rounded-xl font-bold text-sm border-2 border-slate-700 bg-white">🦋 磁鐵科學小遊戲</button>
+        </div>
+
+        <div id="pedia-content" class="bg-slate-50 rounded-2xl border-2 border-slate-700 p-5">
+          <!-- JS 動態渲染 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 4：考前快充＆闖關 ==================== -->
+    <section id="panel-4" class="tab-panel hidden space-y-8">
+      <!-- 考前 10 分鐘：重點挖空翻翻卡 -->
+      <div class="notebook-card p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="inline-block bg-rose-100 text-mag-red font-black text-xs px-3 py-1 rounded-full border border-mag-red mb-1">考前 10 分鐘</span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800">重點挖空記憶卡</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="toggleAllCloze(true)" class="px-3.5 py-1.5 rounded-xl text-sm font-bold bg-warm-yellow border-2 border-slate-700">🙈 全部遮住（自我考考）</button>
+            <button onclick="toggleAllCloze(false)" class="px-3.5 py-1.5 rounded-xl text-sm font-bold bg-emerald-100 text-emerald-900 border-2 border-slate-700">👀 全部顯示</button>
+          </div>
+        </div>
+
+        <div class="space-y-4 text-base sm:text-lg leading-loose font-medium text-slate-800">
+          <div class="p-4 rounded-2xl bg-rose-50/60 border-2 border-rose-200">
+            <h3 class="font-black text-mag-red mb-2">【活動 1】磁力的探討</h3>
+            <p>1. 磁鐵可以吸引 <span class="cloze-blank hidden-ans" onclick="toggleCloze(this)">鐵製品</span>，這種吸引的力量稱為 <span class="cloze-blank hidden-ans" onclick="toggleCloze(this)">磁力</span>。</p>
+            <p>2. 磁鐵不用直接接觸，隔著一段距離或隔著 <span class="cloze-blank hidden-ans" onclick="toggleCloze(this)">薄物</span> 也可以吸引鐵製品；如果太厚或太遠就無法吸引。</p>
+            <p>3. 磁鐵 <span class="cloze-blank hidden-ans" onclick="toggleCloze(this)">兩端</span> 的磁力較強（稱為 <span class="cloze-blank hidden-ans" onclick="toggleCloze(this)">磁極</span>，分為 N 極和 S 極），<span class="cloze-blank hidden-ans" onclick="toggleCloze(this)">中間</span> 的磁力較弱。</p>
+            <p>4. 磁鐵的磁力強弱與磁鐵的 <span class="cloze-blank hidden-ans" onclick="toggleCloze(this)">形狀、大小、重量</span> 沒有關係。</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-blue-50/60 border-2 border-blue-200">
+            <h3 class="font-black text-mag-blue mb-2">【活動 2】磁鐵的特性</h3>
+            <p>1. 相同磁極靠近會互相排斥，不同磁極靠近會互相吸引，簡稱為 <span class="cloze-blank hidden-ans" onclick="toggleCloze(this)">同極相斥</span>、<span class="cloze-blank hidden-ans" onclick="toggleCloze(this)">異極相吸</span>。</p>
+            <p>2. 無論哪種形狀的磁鐵，都有同極相斥、異極相吸的特性，也可以藉此判斷未知磁鐵的 N 極和 S 極。</p>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-emerald-50/60 border-2 border-emerald-200">
+            <h3 class="font-black text-emerald-800 mb-2">【活動 3】磁鐵與生活</h3>
+            <p>1. 在門擋和磁鐵置物盒的磁鐵上下 <span class="cloze-blank hidden-ans" onclick="toggleCloze(this)">加鐵片</span>，會產生 <span class="cloze-blank hidden-ans" onclick="toggleCloze(this)">暫時磁性</span>，讓磁鐵可以吸住比較重的物品。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 隨機精選闖關測驗 -->
+      <div class="notebook-card p-5 sm:p-7">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="inline-block bg-amber-100 text-amber-800 font-black text-xs px-3 py-1 rounded-full border border-amber-500 mb-1">實力總動員＋素養題</span>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-800">隨機精選闖關測驗（每次 6 題）</h2>
+          </div>
+          <button onclick="startQuiz()" class="px-4 py-2 rounded-xl font-black text-white bg-mag-red hover:bg-red-700 border-2 border-slate-700 shadow-sm">
+            🎲 再抽 6 題挑戰
+          </button>
+        </div>
+
+        <!-- 進度與分數條 -->
+        <div class="flex items-center justify-between bg-slate-100 px-4 py-2.5 rounded-xl border-2 border-slate-300 mb-5 font-black text-sm">
+          <span>作答進度：<span id="quiz-progress" class="text-mag-blue">0 / 6</span></span>
+          <span>目前得分：<span id="quiz-score" class="text-emerald-600">0</span> 分</span>
+        </div>
+
+        <!-- 題目容器 -->
+        <div id="quiz-container" class="space-y-5">
+          <!-- JS 動態生成 6 題 -->
+        </div>
+
+        <!-- 結算橫幅 -->
+        <div id="quiz-summary" class="hidden mt-6 p-5 rounded-2xl bg-warm-yellow/40 border-2 border-slate-700 text-center space-y-2">
+          <div id="quiz-summary-title" class="text-2xl font-black text-slate-800"></div>
+          <p id="quiz-summary-desc" class="font-bold text-slate-700"></p>
+          <button onclick="startQuiz()" class="mt-2 px-6 py-2.5 rounded-xl font-black text-white bg-mag-blue hover:bg-blue-700 border-2 border-slate-700">🔄 再挑戰一次</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ============================================================
+       1. 語音朗讀模組 (Web Speech API - zh-TW)
+    ============================================================ */
+    let currentSpeechRate = 1.0;
+
+    function setSpeechRate(rate) {
+      currentSpeechRate = rate;
+      document.querySelectorAll('.rate-btn').forEach(btn => {
+        btn.classList.remove('bg-warm-yellow', 'text-slate-900', 'shadow-sm');
+        btn.classList.add('bg-slate-100');
+      });
+      const activeBtn = document.getElementById(`rate-${rate}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-slate-100');
+        activeBtn.classList.add('bg-warm-yellow', 'text-slate-900', 'shadow-sm');
+      }
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'zh-TW';
+      utter.rate = currentSpeechRate;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    /* ============================================================
+       2. 主分頁切換邏輯
+    ============================================================ */
+    const tabColors = {
+      1: ['bg-mag-red', 'text-white'],
+      2: ['bg-mag-blue', 'text-white'],
+      3: ['bg-mint', 'text-white'],
+      4: ['bg-amber-500', 'text-white']
+    };
+
+    function switchMainTab(num) {
+      stopSpeech();
+      for (let i = 1; i <= 4; i++) {
+        const panel = document.getElementById(`panel-${i}`);
+        const btn = document.getElementById(`main-tab-${i}`);
+        if (i === num) {
+          panel.classList.remove('hidden');
+          btn.classList.add('active', ...tabColors[i]);
+          btn.classList.remove('bg-white', 'text-slate-800');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.remove('active', ...tabColors[i]);
+          btn.classList.add('bg-white', 'text-slate-800');
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ============================================================
+       3. 分頁 1：磁力實驗室
+    ============================================================ */
+    const classroomItems = [
+      { id: 'blackboard', name: '黑板', magnetic: true, desc: '黑板內部含有鐵的成分，所以可以被磁鐵吸引！',
+        svg: `<rect x="8" y="14" width="48" height="34" rx="3" fill="#1F4E3D" stroke="#8B5A2B" stroke-width="4"/><line x1="16" y1="26" x2="36" y2="26" stroke="#FFF" stroke-width="2" stroke-linecap="round"/><line x1="16" y1="34" x2="28" y2="34" stroke="#FFF" stroke-width="2" stroke-linecap="round"/>` },
+      { id: 'locker', name: '鐵櫃', magnetic: true, desc: '鐵櫃是鐵製品，磁鐵可以牢牢吸在上面！',
+        svg: `<rect x="14" y="8" width="36" height="48" rx="3" fill="#94A3B8" stroke="#334155" stroke-width="2.5"/><line x1="32" y1="8" x2="32" y2="56" stroke="#334155" stroke-width="2"/><circle cx="27" cy="32" r="2" fill="#334155"/><circle cx="37" cy="32" r="2" fill="#334155"/>` },
+      { id: 'paperclip', name: '迴紋針', magnetic: true, desc: '鐵製迴紋針輕輕靠近就會被磁鐵吸起來！',
+        svg: `<path d="M22 44 V18 C22 10 42 10 42 18 V42 C42 50 28 50 28 42 V22 C28 18 36 18 36 22 V38" fill="none" stroke="#475569" stroke-width="3.5" stroke-linecap="round"/>` },
+      { id: 'clip', name: '長尾夾', magnetic: true, desc: '長尾夾是鐵做的，會被磁鐵吸引！',
+        svg: `<polygon points="18,48 46,48 40,26 24,26" fill="#334155" stroke="#1E293B" stroke-width="2.5" stroke-linejoin="round"/><path d="M26 26 L22 12 C22 8 32 8 32 14 L30 26" fill="none" stroke="#94A3B8" stroke-width="2.5"/><path d="M38 26 L42 12 C42 8 32 8 32 14 L34 26" fill="none" stroke="#94A3B8" stroke-width="2.5"/>` },
+      { id: 'desk', name: '木頭課桌', magnetic: false, desc: '木頭不是鐵製品，磁鐵不會吸引它喔！',
+        svg: `<rect x="10" y="18" width="44" height="10" rx="2" fill="#D97706" stroke="#334155" stroke-width="2.5"/><line x1="16" y1="28" x2="16" y2="52" stroke="#92400E" stroke-width="4" stroke-linecap="round"/><line x1="48" y1="28" x2="48" y2="52" stroke="#92400E" stroke-width="4" stroke-linecap="round"/>` },
+      { id: 'window', name: '玻璃窗', magnetic: false, desc: '玻璃不是鐵製品，磁鐵無法吸引玻璃窗。',
+        svg: `<rect x="12" y="10" width="40" height="44" rx="2" fill="#BAE6FD" stroke="#334155" stroke-width="2.5"/><line x1="32" y1="10" x2="32" y2="54" stroke="#334155" stroke-width="2"/><line x1="12" y1="32" x2="52" y2="32" stroke="#334155" stroke-width="2"/><line x1="18" y1="18" x2="24" y2="24" stroke="#FFF" stroke-width="2" stroke-linecap="round"/>` },
+      { id: 'ruler', name: '塑膠尺', magnetic: false, desc: '塑膠不是鐵製品，磁鐵對它沒有反應！',
+        svg: `<rect x="8" y="24" width="48" height="16" rx="2" fill="#FDE047" stroke="#334155" stroke-width="2.5"/><line x1="16" y1="24" x2="16" y2="31" stroke="#334155" stroke-width="2"/><line x1="24" y1="24" x2="24" y2="33" stroke="#334155" stroke-width="2"/><line x1="32" y1="24" x2="32" y2="31" stroke="#334155" stroke-width="2"/><line x1="40" y1="24" x2="40" y2="33" stroke="#334155" stroke-width="2"/><line x1="48" y1="24" x2="48" y2="31" stroke="#334155" stroke-width="2"/>` },
+      { id: 'eraser', name: '橡皮擦', magnetic: false, desc: '橡皮擦是橡膠／塑膠材質，不會被磁鐵吸引。',
+        svg: `<rect x="14" y="18" width="36" height="28" rx="4" fill="#FFF" stroke="#334155" stroke-width="2.5"/><rect x="14" y="18" width="16" height="28" rx="4" fill="#60A5FA" stroke="#334155" stroke-width="2.5"/>` }
+    ];
+
+    let testedItems = new Set();
+
+    function renderClassroomGrid() {
+      const grid = document.getElementById('classroom-grid');
+      grid.innerHTML = classroomItems.map(item => `
+        <button onclick="testClassroomItem('${item.id}')" id="item-card-${item.id}"
+          class="group bg-white hover:bg-amber-50/70 rounded-2xl border-2 border-slate-700 p-3 flex flex-col items-center gap-1.5 transition-all duration-200 hover:-translate-y-1 shadow-sm">
+          <svg viewBox="0 0 64 64" class="w-14 h-14 transition-transform group-hover:scale-110">${item.svg}</svg>
+          <span class="font-black text-slate-800 text-sm sm:text-base">${item.name}</span>
+          <span id="badge-${item.id}" class="text-xs font-bold text-slate-400">點我測試</span>
+        </button>
+      `).join('');
+    }
+
+    function testClassroomItem(id) {
+      const item = classroomItems.find(x => x.id === id);
+      const card = document.getElementById(`item-card-${id}`);
+      const badge = document.getElementById(`badge-${id}`);
+      const fb = document.getElementById('classroom-feedback');
+
+      testedItems.add(id);
+
+      if (item.magnetic) {
+        card.classList.remove('bg-white');
+        card.classList.add('bg-emerald-50', 'border-emerald-600');
+        badge.className = 'text-xs font-black text-emerald-700';
+        badge.textContent = '🧲 吸住了！';
+        fb.className = 'mb-5 p-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-500 text-emerald-900 font-bold text-center text-sm sm:text-base';
+        fb.innerHTML = `✨ <strong>${item.name}</strong>：${item.desc}`;
+      } else {
+        card.classList.remove('bg-white');
+        card.classList.add('bg-slate-100', 'border-slate-400');
+        badge.className = 'text-xs font-bold text-slate-500';
+        badge.textContent = '✖ 沒反應';
+        fb.className = 'mb-5 p-3.5 rounded-xl bg-slate-100 border-2 border-slate-400 text-slate-700 font-bold text-center text-sm sm:text-base';
+        fb.innerHTML = `💭 <strong>${item.name}</strong>：${item.desc}`;
+      }
+
+      updateClassroomBins();
+    }
+
+    function updateClassroomBins() {
+      const magBin = document.getElementById('bin-magnetic');
+      const nonBin = document.getElementById('bin-nonmagnetic');
+      const magList = classroomItems.filter(i => testedItems.has(i.id) && i.magnetic);
+      const nonList = classroomItems.filter(i => testedItems.has(i.id) && !i.magnetic);
+
+      magBin.innerHTML = magList.length
+        ? magList.map(i => `<span class="px-3 py-1 rounded-full bg-white border-2 border-emerald-600 font-bold text-sm text-emerald-800">🧲 ${i.name}</span>`).join('')
+        : `<span class="text-xs text-emerald-600/70 font-medium self-center">尚未發現物品...</span>`;
+
+      nonBin.innerHTML = nonList.length
+        ? nonList.map(i => `<span class="px-3 py-1 rounded-full bg-white border-2 border-slate-400 font-bold text-sm text-slate-600">${i.name}</span>`).join('')
+        : `<span class="text-xs text-slate-400 font-medium self-center">尚未發現物品...</span>`;
+
+      if (testedItems.size === classroomItems.length) {
+        document.getElementById('classroom-conclusion').classList.remove('hidden');
+      }
+    }
+
+    function resetClassroomExp() {
+      testedItems.clear();
+      renderClassroomGrid();
+      updateClassroomBins();
+      document.getElementById('classroom-conclusion').classList.add('hidden');
+      const fb = document.getElementById('classroom-feedback');
+      fb.className = 'mb-5 p-3.5 rounded-xl bg-amber-50 border-2 border-amber-300 text-amber-900 font-bold text-center text-sm sm:text-base';
+      fb.innerHTML = '👆 請點擊上方的任何一個物品開始測試！';
+    }
+
+    /* --- 實驗 2：隔空與厚度測試台 --- */
+    let currentBarrier = 'none';
+    const barrierConfig = {
+      none:  { name: '無阻隔', thickness: 0, maxDist: 5, svg: '' },
+      paper: { name: '薄紙張', thickness: 1, maxDist: 4, svg: `<rect x="110" y="76" width="240" height="6" rx="2" fill="#FFFFFF" stroke="#64748B" stroke-width="2"/>` },
+      board: { name: '薄墊板', thickness: 2, maxDist: 3, svg: `<rect x="110" y="74" width="240" height="10" rx="2" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/>` },
+      book:  { name: '厚課本', thickness: 6, maxDist: -1, svg: `<rect x="110" y="68" width="240" height="32" rx="3" fill="#FDE047" stroke="#334155" stroke-width="2.5"/><line x1="115" y1="78" x2="345" y2="78" stroke="#94A3B8" stroke-width="2"/><line x1="115" y1="88" x2="345" y2="88" stroke="#94A3B8" stroke-width="2"/><text x="230" y="90" text-anchor="middle" font-size="12" font-weight="900" fill="#334155">厚厚的課本</text>` },
+      wood:  { name: '厚木板', thickness: 8, maxDist: -1, svg: `<rect x="110" y="66" width="240" height="38" rx="3" fill="#B45309" stroke="#334155" stroke-width="2.5"/><text x="230" y="90" text-anchor="middle" font-size="12" font-weight="900" fill="#FEF3C7">厚木板</text>` }
+    };
+
+    function setBarrier(type) {
+      currentBarrier = type;
+      document.querySelectorAll('.barrier-btn').forEach(btn => {
+        if (btn.dataset.barrier === type) {
+          btn.classList.remove('bg-white');
+          btn.classList.add('bg-warm-yellow');
+        } else {
+          btn.classList.remove('bg-warm-yellow');
+          btn.classList.add('bg-white');
+        }
+      });
+      updateBarrierExp();
+    }
+
+    function updateBarrierExp() {
+      const dist = parseInt(document.getElementById('dist-slider').value, 10);
+      document.getElementById('dist-val').textContent = `${dist} 公分`;
+      const cfg = barrierConfig[currentBarrier];
+      document.getElementById('barrier-graphic').innerHTML = cfg.svg;
+
+      const attracted = dist <= cfg.maxDist;
+      const clip = document.getElementById('test-paperclip');
+      const lines = document.getElementById('mag-field-lines');
+      const status = document.getElementById('barrier-status');
+
+      if (attracted) {
+        const yPos = currentBarrier === 'none' ? 74 : 96;
+        clip.setAttribute('transform', `translate(230, ${yPos})`);
+        lines.setAttribute('opacity', '1');
+        status.className = 'w-full mt-3 p-3 rounded-xl font-bold text-center text-sm sm:text-base border-2 bg-emerald-50 border-emerald-500 text-emerald-900';
+        status.innerHTML = `✨ 吸起來了！磁鐵不用直接接觸，隔著一段距離或薄物（${cfg.name}）也能吸引鐵製品。`;
+      } else {
+        clip.setAttribute('transform', 'translate(230, 168)');
+        lines.setAttribute('opacity', '0');
+        status.className = 'w-full mt-3 p-3 rounded-xl font-bold text-center text-sm sm:text-base border-2 bg-rose-50 border-mag-red text-rose-900';
+        status.innerHTML = cfg.maxDist < 0
+          ? `❌ 吸不起來！隔著太厚的物品（${cfg.name}），磁鐵就無法吸引鐵製品。`
+          : `❌ 吸不起來！距離太遠（${dist} 公分），磁力變弱就無法吸引鐵製品。`;
+      }
+    }
+
+    /* --- 實驗 3：磁力強弱測量台 --- */
+    function updatePushExp() {
+      const val = parseInt(document.getElementById('push-slider').value, 10);
+      // 磁鐵從 y=165 往上移動到 y=82
+      const magY = 165 - (val * 0.83);
+      document.getElementById('push-magnet').setAttribute('transform', `translate(95, ${magY})`);
+
+      const status = document.getElementById('push-status');
+      // 兩端(0,4)在 val>=45 吸住，次外側(1,3)在 val>=72 吸住，中間(2)在 val>=96 才吸住
+      const targets = [
+        { id: 'clip-0', x: 110, threshold: 45 },
+        { id: 'clip-1', x: 170, threshold: 72 },
+        { id: 'clip-2', x: 230, threshold: 96 },
+        { id: 'clip-3', x: 290, threshold: 72 },
+        { id: 'clip-4', x: 350, threshold: 45 },
+      ];
+
+      targets.forEach(t => {
+        const el = document.getElementById(t.id);
+        if (val >= t.threshold) {
+          el.setAttribute('transform', `translate(${t.x}, ${magY - 30})`);
+        } else {
+          el.setAttribute('transform', `translate(${t.x}, 35)`);
+        }
+      });
+
+      if (val < 45) status.textContent = '繼續往上推推看...';
+      else if (val < 72) status.textContent = '🧲 兩端的迴紋針最先被吸住了！（兩端磁力最強）';
+      else if (val < 96) status.textContent = '🧲 靠近兩端的也吸住了，中間還沒動！';
+      else status.textContent = '✅ 貼得很近中間才吸住！（證明中間磁力最弱）';
+    }
+
+    /* ============================================================
+       4. 分頁 2：磁極大挑戰
+    ============================================================ */
+    let simShape = 'bar';
+    let simLeftPole = 'N';  // 左磁鐵朝右的磁極 (對向面)
+    let simRightPole = 'S'; // 右磁鐵朝左的磁極 (對向面)
+
+    function setSimShape(shape) {
+      simShape = shape;
+      document.querySelectorAll('.shape-btn').forEach(b => {
+        b.classList.remove('bg-warm-yellow');
+        b.classList.add('bg-white');
+      });
+      document.getElementById(`shape-${shape}`).classList.remove('bg-white');
+      document.getElementById(`shape-${shape}`).classList.add('bg-warm-yellow');
+      drawSimMagnets();
+      resetSimPositions();
+    }
+
+    function flipSimMagnet(side) {
+      if (side === 'left') simLeftPole = simLeftPole === 'N' ? 'S' : 'N';
+      else simRightPole = simRightPole === 'N' ? 'S' : 'N';
+      drawSimMagnets();
+      resetSimPositions();
+    }
+
+    function resetSimPositions() {
+      document.getElementById('sim-left').setAttribute('transform', 'translate(75, 65)');
+      document.getElementById('sim-right').setAttribute('transform', 'translate(315, 65)');
+      document.getElementById('sim-effect').setAttribute('opacity', '0');
+      document.getElementById('sim-result').className = 'mt-4 p-3.5 rounded-xl bg-blue-50 border-2 border-blue-300 text-blue-900 font-black text-center';
+      document.getElementById('sim-result').textContent = '點擊「靠近測試！」看看兩塊磁鐵會發生什麼事？';
+    }
+
+    function drawSimMagnets() {
+      const leftG = document.getElementById('sim-left');
+      const rightG = document.getElementById('sim-right');
+      const col = p => p === 'N' ? '#E63946' : '#1D6FD8';
+      const opp = p => p === 'N' ? 'S' : 'N';
+
+      if (simShape === 'bar') {
+        leftG.innerHTML = `
+          <rect x="0" y="10" width="65" height="40" rx="5" fill="${col(opp(simLeftPole))}" stroke="#334155" stroke-width="2.5"/>
+          <rect x="65" y="10" width="65" height="40" rx="5" fill="${col(simLeftPole)}" stroke="#334155" stroke-width="2.5"/>
+          <text x="32" y="37" text-anchor="middle" fill="#FFF" font-weight="900" font-size="18">${opp(simLeftPole)}</text>
+          <text x="97" y="37" text-anchor="middle" fill="#FFF" font-weight="900" font-size="18">${simLeftPole}</text>`;
+        rightG.innerHTML = `
+          <rect x="0" y="10" width="65" height="40" rx="5" fill="${col(simRightPole)}" stroke="#334155" stroke-width="2.5"/>
+          <rect x="65" y="10" width="65" height="40" rx="5" fill="${col(opp(simRightPole))}" stroke="#334155" stroke-width="2.5"/>
+          <text x="32" y="37" text-anchor="middle" fill="#FFF" font-weight="900" font-size="18">${simRightPole}</text>
+          <text x="97" y="37" text-anchor="middle" fill="#FFF" font-weight="900" font-size="18">${opp(simRightPole)}</text>`;
+      } else if (simShape === 'u') {
+        // U 形磁鐵橫躺，開口相對
+        leftG.innerHTML = `
+          <path d="M125 8 H50 C20 8 20 52 50 52 H125" fill="none" stroke="#334155" stroke-width="20" stroke-linecap="butt"/>
+          <path d="M125 8 H50 C35 8 28 18 28 30" fill="none" stroke="${col(simLeftPole)}" stroke-width="14"/>
+          <path d="M125 52 H50 C35 52 28 42 28 30" fill="none" stroke="${col(opp(simLeftPole))}" stroke-width="14"/>
+          <text x="112" y="13" text-anchor="middle" fill="#FFF" font-weight="900" font-size="12">${simLeftPole}</text>
+          <text x="112" y="57" text-anchor="middle" fill="#FFF" font-weight="900" font-size="12">${opp(simLeftPole)}</text>`;
+        rightG.innerHTML = `
+          <path d="M5 8 H80 C110 8 110 52 80 52 H5" fill="none" stroke="#334155" stroke-width="20" stroke-linecap="butt"/>
+          <path d="M5 8 H80 C95 8 102 18 102 30" fill="none" stroke="${col(simRightPole)}" stroke-width="14"/>
+          <path d="M5 52 H80 C95 52 102 42 102 30" fill="none" stroke="${col(opp(simRightPole))}" stroke-width="14"/>
+          <text x="18" y="13" text-anchor="middle" fill="#FFF" font-weight="900" font-size="12">${simRightPole}</text>
+          <text x="18" y="57" text-anchor="middle" fill="#FFF" font-weight="900" font-size="12">${opp(simRightPole)}</text>`;
+      } else {
+        // 圓形 + 長條形
+        leftG.innerHTML = `
+          <circle cx="85" cy="30" r="32" fill="${col(simLeftPole)}" stroke="#334155" stroke-width="3"/>
+          <text x="85" y="37" text-anchor="middle" fill="#FFF" font-weight="900" font-size="22">${simLeftPole}</text>`;
+        rightG.innerHTML = `
+          <rect x="0" y="10" width="65" height="40" rx="5" fill="${col(simRightPole)}" stroke="#334155" stroke-width="2.5"/>
+          <rect x="65" y="10" width="65" height="40" rx="5" fill="${col(opp(simRightPole))}" stroke="#334155" stroke-width="2.5"/>
+          <text x="32" y="37" text-anchor="middle" fill="#FFF" font-weight="900" font-size="18">${simRightPole}</text>
+          <text x="97" y="37" text-anchor="middle" fill="#FFF" font-weight="900" font-size="18">${opp(simRightPole)}</text>`;
+      }
+    }
+
+    function runPoleSim() {
+      const leftG = document.getElementById('sim-left');
+      const rightG = document.getElementById('sim-right');
+      const fx = document.getElementById('sim-effect');
+      const res = document.getElementById('sim-result');
+
+      const isRepel = (simLeftPole === simRightPole);
+      if (isRepel) {
+        // 先靠近再彈開
+        leftG.setAttribute('transform', 'translate(115, 65)');
+        rightG.setAttribute('transform', 'translate(275, 65)');
+        setTimeout(() => {
+          leftG.setAttribute('transform', 'translate(35, 65)');
+          rightG.setAttribute('transform', 'translate(355, 65)');
+          fx.innerHTML = `
+            <circle cx="260" cy="95" r="24" fill="none" stroke="#E63946" stroke-width="4" class="repel-ring"/>
+            <text x="260" y="102" text-anchor="middle" font-size="22" font-weight="900" fill="#E63946">💥 彈開！</text>`;
+          fx.setAttribute('opacity', '1');
+        }, 280);
+        res.className = 'mt-4 p-3.5 rounded-xl bg-rose-50 border-2 border-mag-red text-rose-900 font-black text-center';
+        res.innerHTML = `⚡ ${simLeftPole} 極靠近 ${simRightPole} 極：<strong>同極相斥</strong>！兩塊磁鐵互相推開了！`;
+      } else {
+        const leftTarget = simShape === 'mix' ? 142 : 130;
+        leftG.setAttribute('transform', `translate(${leftTarget}, 65)`);
+        rightG.setAttribute('transform', 'translate(260, 65)');
+        fx.innerHTML = `<text x="260" y="45" text-anchor="middle" font-size="24" class="animate-sparkle">✨❤️✨</text>`;
+        fx.setAttribute('opacity', '1');
+        res.className = 'mt-4 p-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-500 text-emerald-900 font-black text-center';
+        res.innerHTML = `🧲 ${simLeftPole} 極靠近 ${simRightPole} 極：<strong>異極相吸</strong>！兩塊磁鐵緊緊吸在一起了！`;
+      }
+    }
+
+    /* --- 實驗 2：磁浮吸管疊疊樂 --- */
+    let selectedRingTop = 'N';
+    let strawStack = []; // 儲存每顆磁鐵的朝上磁極 ('N' 或 'S')
+
+    function selectRingOrientation(pole) {
+      selectedRingTop = pole;
+      document.getElementById('orient-N').classList.toggle('bg-rose-100', pole === 'N');
+      document.getElementById('orient-N').classList.toggle('bg-white', pole !== 'N');
+      document.getElementById('orient-S').classList.toggle('bg-blue-100', pole === 'S');
+      document.getElementById('orient-S').classList.toggle('bg-white', pole !== 'S');
+    }
+
+    function addRingToStraw() {
+      if (strawStack.length >= 4) return;
+      strawStack.push(selectedRingTop);
+      renderStrawRings();
+    }
+
+    function clearStraw() {
+      strawStack = [];
+      renderStrawRings();
+    }
+
+    function renderStrawRings() {
+      const container = document.getElementById('straw-rings');
+      const opp = p => p === 'N' ? 'S' : 'N';
+      let currentY = 236; // 底座上方起點
+      let html = '';
+      let floatCount = 0;
+
+      strawStack.forEach((topPole, idx) => {
+        const bottomPole = opp(topPole);
+        let isFloating = false;
+        if (idx > 0) {
+          const prevTopPole = strawStack[idx - 1];
+          if (bottomPole === prevTopPole) {
+            isFloating = true;
+            floatCount++;
+            currentY -= 44; // 同極相斥，漂浮間距
+          } else {
+            currentY -= 22; // 異極相吸，緊貼
+          }
+        } else {
+          currentY -= 20;
+        }
+
+        const topCol = topPole === 'N' ? '#E63946' : '#1D6FD8';
+        const botCol = bottomPole === 'N' ? '#E63946' : '#1D6FD8';
+        const bobClass = isFloating ? 'animate-float-bob' : '';
+
+        html += `
+          <g class="${bobClass}">
+            <rect x="82" y="${currentY}" width="96" height="10" rx="3" fill="${topCol}" stroke="#334155" stroke-width="2"/>
+            <rect x="82" y="${currentY + 10}" width="96" height="10" rx="3" fill="${botCol}" stroke="#334155" stroke-width="2"/>
+            <rect x="122" y="${currentY}" width="16" height="20" fill="#FDE047" stroke="#334155" stroke-width="1.5"/>
+            <text x="94" y="${currentY + 9}" fill="#FFF" font-size="8" font-weight="900">${topPole}</text>
+            <text x="94" y="${currentY + 18}" fill="#FFF" font-size="8" font-weight="900">${bottomPole}</text>
+          </g>`;
+      });
+
+      container.innerHTML = html;
+      document.getElementById('ring-count').textContent = strawStack.length;
+      const heightCm = strawStack.length === 0 ? 0 : (strawStack.length * 1.5 + floatCount * 2.5).toFixed(1);
+      document.getElementById('ring-height').textContent = heightCm;
+
+      const msg = document.getElementById('straw-msg');
+      if (strawStack.length === 4 && floatCount === 3) {
+        msg.className = 'p-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-500 text-emerald-900 font-black text-sm';
+        msg.innerHTML = '🏆 太厲害了！4 顆磁鐵全部「同極相斥」，疊出了最高（13.5 cm）的磁浮塔！';
+      } else if (strawStack.length === 4) {
+        msg.className = 'p-3.5 rounded-xl bg-amber-50 border-2 border-amber-400 text-amber-900 font-bold text-sm';
+        msg.innerHTML = '💡 已經套滿 4 顆了！其中有幾顆吸在一起，試著清空重疊，讓每一層都同極相斥會疊得更高喔！';
+      } else {
+        msg.className = 'p-3.5 rounded-xl bg-purple-50 border-2 border-purple-300 text-purple-900 font-bold text-sm';
+        msg.innerHTML = '🎯 挑戰目標：讓 4 顆磁鐵全部「同極相斥」，疊出最高的漂浮磁鐵塔！';
+      }
+    }
+
+    /* --- 挑戰 3：神祕磁鐵偵探 --- */
+    let mysteryA = 'N'; // A 端真實磁極
+    let detRevealed = false;
+
+    function initDetective() {
+      mysteryA = Math.random() < 0.5 ? 'N' : 'S';
+      detRevealed = false;
+      const mysteryB = mysteryA === 'N' ? 'S' : 'N';
+      document.getElementById('det-real-a').setAttribute('fill', mysteryA === 'N' ? '#E63946' : '#1D6FD8');
+      document.getElementById('det-real-b').setAttribute('fill', mysteryB === 'N' ? '#E63946' : '#1D6FD8');
+      document.getElementById('det-real-ta').textContent = mysteryA;
+      document.getElementById('det-real-tb').textContent = mysteryB;
+      document.getElementById('det-sleeve').style.display = 'block';
+      document.getElementById('det-tester').setAttribute('transform', 'translate(40, 55)');
+      document.getElementById('det-mystery').setAttribute('transform', 'translate(270, 55)');
+      document.getElementById('det-clue').textContent = '🔍 請按上方按鈕進行測試觀察！';
+      document.getElementById('det-result').textContent = '';
+    }
+
+    function testMystery(usePole) {
+      if (detRevealed) return;
+      const tester = document.getElementById('det-tester');
+      const mys = document.getElementById('det-mystery');
+      const opp = usePole === 'N' ? 'S' : 'N';
+      // 讓測試磁鐵右端為 usePole
+      tester.querySelector('rect:nth-child(1)').setAttribute('fill', opp === 'N' ? '#E63946' : '#1D6FD8');
+      tester.querySelector('rect:nth-child(2)').setAttribute('fill', usePole === 'N' ? '#E63946' : '#1D6FD8');
+      document.getElementById('det-tester-l').textContent = opp;
+      document.getElementById('det-tester-r').textContent = usePole;
+
+      const isRepel = (usePole === mysteryA);
+      tester.setAttribute('transform', 'translate(140, 55)');
+      if (isRepel) {
+        mys.setAttribute('transform', 'translate(325, 55)');
+        document.getElementById('det-clue').innerHTML = `👀 觀察結果：用 <strong class="text-mag-red">${usePole} 極</strong> 靠近 A 端，神祕磁鐵<strong>被推開（相斥）</strong>了！`;
+      } else {
+        mys.setAttribute('transform', 'translate(262, 55)');
+        document.getElementById('det-clue').innerHTML = `👀 觀察結果：用 <strong class="text-mag-blue">${usePole} 極</strong> 靠近 A 端，神祕磁鐵<strong>吸過來（相吸）</strong>了！`;
+      }
+    }
+
+    function guessMystery(choice) {
+      if (detRevealed) return;
+      detRevealed = true;
+      document.getElementById('det-sleeve').style.display = 'none';
+      const correct = (choice === 'NS' && mysteryA === 'N') || (choice === 'SN' && mysteryA === 'S');
+      const res = document.getElementById('det-result');
+      const mysteryB = mysteryA === 'N' ? 'S' : 'N';
+      if (correct) {
+        res.className = 'text-sm font-black text-emerald-700 pt-1';
+        res.innerHTML = `🎉 恭喜答對！A 端是 ${mysteryA} 極，B 端是 ${mysteryB} 極！你真是小小磁鐵偵探！`;
+      } else {
+        res.className = 'text-sm font-black text-mag-red pt-1';
+        res.innerHTML = `💡 差一點點！答案是 A 端 ${mysteryA} 極、B 端 ${mysteryB} 極（記得：同極相斥、異極相吸喔！）。`;
+      }
+    }
+
+    /* ============================================================
+       5. 分頁 3：生活與百寶箱
+    ============================================================ */
+    let hasIronPlates = false;
+    let bookCount = 0;
+
+    function setIronMode(enable) {
+      hasIronPlates = enable;
+      document.getElementById('iron-off-btn').classList.toggle('bg-warm-yellow', !enable);
+      document.getElementById('iron-off-btn').classList.toggle('bg-white', enable);
+      document.getElementById('iron-on-btn').classList.toggle('bg-warm-yellow', enable);
+      document.getElementById('iron-on-btn').classList.toggle('bg-white', !enable);
+      document.getElementById('iron-plate-left').classList.toggle('hidden', !enable);
+      document.getElementById('iron-plate-right').classList.toggle('hidden', !enable);
+      resetIronExp();
+    }
+
+    function addBook() {
+      if (bookCount >= 4) return;
+      bookCount++;
+      document.getElementById('book-count').textContent = bookCount;
+      const booksDiv = document.getElementById('books-in-bag');
+      const bookEl = document.createElement('div');
+      bookEl.className = 'w-full h-6 bg-sky-200 border-2 border-slate-700 rounded-sm text-[10px] font-black text-slate-800 flex items-center justify-center';
+      bookEl.textContent = `自然課本 #${bookCount}`;
+      booksDiv.appendChild(bookEl);
+
+      const bag = document.getElementById('bag-assembly');
+      const status = document.getElementById('iron-status');
+      if (!hasIronPlates && bookCount >= 2) {
+        bag.style.top = '150px';
+        status.className = 'p-3.5 rounded-xl bg-rose-50 border-2 border-mag-red text-rose-900 font-bold text-sm';
+        status.innerHTML = '📉 哎呀！沒有加鐵片的磁鐵只吸得住 1 本課本，放第 2 本就往下滑落了！試試看切換「兩面各加鐵片」！';
+      } else if (hasIronPlates && bookCount >= 2) {
+        status.className = 'p-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-500 text-emerald-900 font-bold text-sm';
+        status.innerHTML = `💪 穩穩吸住 ${bookCount} 本課本！加裝的鐵片受到磁鐵影響產生「<strong>暫時磁性</strong>」，讓吸附力大大提升！`;
+      }
+    }
+
+    function resetIronExp() {
+      bookCount = 0;
+      document.getElementById('book-count').textContent = '0';
+      document.getElementById('books-in-bag').innerHTML = '';
+      document.getElementById('bag-assembly').style.top = '38px';
+      const status = document.getElementById('iron-status');
+      status.className = 'p-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-500 text-emerald-900 font-bold text-sm';
+      status.innerHTML = '💡 原理：加裝在磁鐵上的鐵片，因為受到磁鐵影響而產生「<strong>暫時磁性</strong>」，提升吸附力，所以能吸住更重的物品！';
+    }
+
+    /* --- 生活磁鐵尋寶卡 --- */
+    const lifeCards = [
+      { title: '皮包磁扣', emoji: '👜', principle: '利用磁鐵可以吸引鐵製品或異極相吸的特性，讓皮包開口輕鬆「喀噠」一聲扣上，拿東西超方便！' },
+      { title: '磁性螺絲起子', emoji: '🪛', principle: '螺絲起子尖端有磁鐵，可以吸住小小的鐵製螺絲釘，鎖螺絲時不容易掉落！' },
+      { title: '跳棋棋盤與棋子', emoji: '♟️', principle: '棋子底部裝有磁鐵，可以吸在鐵製棋盤上，即使在車上玩跳棋，棋子也不會滑動！' },
+      { title: '磁鐵書籤', emoji: '🔖', principle: '利用磁鐵可以「隔著薄紙」互相吸引的特性，牢牢夾住書頁，不會輕易掉出來！' },
+      { title: '門擋', emoji: '🚪', principle: '利用磁鐵吸力固定門片，而且通常會在磁鐵上加裝「鐵片」來增強吸力，防止門被風吹關起來！' },
+      { title: '磁鐵置物盒＆迴紋針盒', emoji: '📎', principle: '置物盒後方磁鐵加裝鐵片能承載較重物品；迴紋針收納盒利用磁鐵吸住迴紋針，好拿又不散落！' }
+    ];
+
+    function renderLifeCards() {
+      const grid = document.getElementById('life-cards-grid');
+      grid.innerHTML = lifeCards.map((c, idx) => `
+        <div class="flip-card h-48" onclick="this.classList.toggle('flipped')">
+          <div class="flip-card-inner">
+            <div class="flip-card-front bg-amber-50/70 p-4 flex flex-col items-center justify-center gap-2 shadow-sm">
+              <div class="text-5xl">${c.emoji}</div>
+              <h3 class="font-black text-lg text-slate-800">${c.title}</h3>
+              <span class="text-xs font-bold text-amber-700 bg-white px-2.5 py-0.5 rounded-full border border-amber-400">👆 點擊翻面看原理</span>
+            </div>
+            <div class="flip-card-back bg-white p-4 flex flex-col justify-between shadow-sm">
+              <div>
+                <h4 class="font-black text-mag-blue text-base mb-1.5">${c.emoji} ${c.title}</h4>
+                <p class="text-sm font-bold text-slate-700 leading-relaxed">${c.principle}</p>
+              </div>
+              <div class="flex justify-end">
+                <button class="tts-btn" onclick="event.stopPropagation(); speakText('${c.title}。${c.principle}')">🔊 朗讀</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /* --- 妙博士與自然百寶箱 --- */
+    const pediaData = [
+      {
+        title: '懸掛磁鐵與指北針',
+        text: '把長條形磁鐵用線綁住懸掛在空中，當磁鐵停止擺動時，它的 N 極會指向北方（North），S 極會指向南方（South）。這是因為地球本身就有磁性，磁鐵受到同極相斥、異極相吸的特性影響。我們使用的「指北針」，指針本身也有磁性，就是應用這個原理來指出南北方位喔！',
+        svg: `<svg viewBox="0 0 180 140" class="w-40 h-32 shrink-0"><circle cx="90" cy="70" r="52" fill="#FFF" stroke="#334155" stroke-width="3"/><text x="90" y="34" text-anchor="middle" font-weight="900" font-size="14" fill="#E63946">N 北</text><text x="90" y="114" text-anchor="middle" font-weight="900" font-size="14" fill="#1D6FD8">S 南</text><polygon points="90,40 82,70 98,70" fill="#E63946" stroke="#334155" stroke-width="2"/><polygon points="90,100 82,70 98,70" fill="#1D6FD8" stroke="#334155" stroke-width="2"/><circle cx="90" cy="70" r="4" fill="#FDE047" stroke="#334155" stroke-width="2"/></svg>`
+      },
+      {
+        title: '接觸力 vs 超距力',
+        text: '生活中的力分為「接觸力」與「超距力」。必須接觸到物體才能產生作用的是接觸力（例如推桌子）；不需要接觸就能產生作用的稱為超距力。「磁力」和讓蘋果掉落、讓我們安穩站在地球上的「萬有引力（地球引力）」，都屬於超距力喔！',
+        svg: `<svg viewBox="0 0 180 140" class="w-40 h-32 shrink-0"><circle cx="90" cy="75" r="42" fill="#60A5FA" stroke="#334155" stroke-width="3"/><path d="M68 58 Q85 45 105 55 Q115 70 98 85 Q80 90 68 58Z" fill="#4ADE80"/><circle cx="90" cy="20" r="10" fill="#E63946" stroke="#334155" stroke-width="2"/><path d="M90 32 V42" stroke="#F59E0B" stroke-width="3" stroke-dasharray="3 3"/></svg>`
+      },
+      {
+        title: '永久磁鐵 vs 暫時磁鐵',
+        text: '用天然磁鐵礦製成的是「天然磁鐵」；用磁化原理製成的是「人造磁鐵」。鐵片容易被磁化、磁性也容易消失，稱為「暫時磁鐵」；含鎳、鈷合金磁化製成的則是「永久磁鐵」，磁力強且耐久。但要注意：永久磁鐵如果加熱超過某個高溫，或放在反向強磁場中，磁力還是會減弱或消失喔！',
+        svg: `<svg viewBox="0 0 180 140" class="w-40 h-32 shrink-0"><rect x="25" y="50" width="65" height="36" rx="4" fill="#E63946" stroke="#334155" stroke-width="2.5"/><rect x="90" y="50" width="65" height="36" rx="4" fill="#1D6FD8" stroke="#334155" stroke-width="2.5"/><text x="57" y="75" text-anchor="middle" fill="#FFF" font-weight="900">N</text><text x="122" y="75" text-anchor="middle" fill="#FFF" font-weight="900">S</text><text x="90" y="112" text-anchor="middle" font-size="12" font-weight="800" fill="#64748B">怕高溫與反向強磁</text></svg>`
+      },
+      {
+        title: '鴿子為什麼不會迷路？',
+        text: '地球內部有磁場，有些動物體內具有感測地球磁場的能力，例如鴿子！鴿子的頭部含有磁性物質，可以藉由地球磁場辨認方向，從遙遠的地方飛回家。科學家曾把小磁鐵綁在鴿子身上干擾方向感，結果許多鴿子就找不到回家的路了！',
+        svg: `<svg viewBox="0 0 180 140" class="w-40 h-32 shrink-0"><path d="M40 85 Q70 40 120 65 Q135 55 145 65 Q125 90 95 95 Q65 100 40 85Z" fill="#E2E8F0" stroke="#334155" stroke-width="2.5"/><circle cx="128" cy="65" r="3" fill="#334155"/><path d="M25 35 Q90 15 155 35" fill="none" stroke="#1D6FD8" stroke-width="2" stroke-dasharray="5 5"/><text x="90" y="24" text-anchor="middle" font-size="11" font-weight="800" fill="#1D6FD8">地球磁場導航</text></svg>`
+      },
+      {
+        title: '磁鐵科學小遊戲原理',
+        text: '課本裡有三個超好玩的磁鐵遊戲：①「旋轉紙花」與「飛舞蝴蝶」：利用磁鐵隔著空氣或薄物，吸引黏在紙花／蝴蝶上的鐵製迴紋針；②「移動飛碟（或磁鐵玩具車）」：利用磁鐵「同極相斥」的特性，拿另一塊磁鐵從後方把飛碟或小車往前推著跑！',
+        svg: `<svg viewBox="0 0 180 140" class="w-40 h-32 shrink-0"><ellipse cx="90" cy="85" rx="50" ry="18" fill="#A78BFA" stroke="#334155" stroke-width="2.5"/><path d="M62 78 C62 55 118 55 118 78" fill="#BAE6FD" stroke="#334155" stroke-width="2.5"/><text x="90" y="122" text-anchor="middle" font-size="12" font-weight="800" fill="#6D28D9">同極相斥推飛碟！</text></svg>`
+      }
+    ];
+
+    function switchPedia(idx) {
+      document.querySelectorAll('.pedia-btn').forEach((btn, i) => {
+        btn.classList.toggle('bg-warm-yellow', i === idx);
+        btn.classList.toggle('bg-white', i !== idx);
+      });
+      const item = pediaData[idx];
+      document.getElementById('pedia-content').innerHTML = `
+        <div class="flex flex-col sm:flex-row items-center gap-5">
+          ${item.svg}
+          <div class="space-y-2 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-lg sm:text-xl font-black text-slate-800">${item.title}</h3>
+              <button class="tts-btn" onclick="speakText('${item.title}。${item.text}')">🔊 朗讀</button>
+            </div>
+            <p class="text-slate-700 font-medium leading-relaxed text-sm sm:text-base">${item.text}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    /* ============================================================
+       6. 分頁 4：考前快充＆隨機 6 題闖關
+    ============================================================ */
+    function toggleCloze(el) {
+      el.classList.toggle('hidden-ans');
+    }
+    function toggleAllCloze(hide) {
+      document.querySelectorAll('.cloze-blank').forEach(el => {
+        el.classList.toggle('hidden-ans', hide);
+      });
+    }
+
+    const questionBank = [
+      {
+        q: '【是非題】教室裡所有可以被磁鐵吸引的物品，都是用鐵製成，或是內部含有鐵的成分。',
+        options: ['⭕ 正確', '❌ 錯誤'],
+        ans: '⭕ 正確',
+        exp: '磁鐵只會吸引鐵製品（或含有鐵的物品），像黑板內部就含有鐵的成分喔！'
+      },
+      {
+        q: '【是非題】磁鐵的重量愈重、體積愈大，就一定表示這個磁鐵的磁力愈強。',
+        options: ['⭕ 正確', '❌ 錯誤'],
+        ans: '❌ 錯誤',
+        exp: '磁鐵的磁力強弱與形狀、大小、重量都「沒有關係」！'
+      },
+      {
+        q: '【是非題】長條形磁鐵「中間」的部位，能吸引到的迴紋針數量會比兩端少。',
+        options: ['⭕ 正確', '❌ 錯誤'],
+        ans: '⭕ 正確',
+        exp: '磁鐵兩端（磁極）的磁力最強，中間的磁力最弱。'
+      },
+      {
+        q: '【是非題】磁鐵不用直接接觸就能吸引鐵製品，所以不管隔著多厚的紙或書本，都一定能吸住。',
+        options: ['⭕ 正確', '❌ 錯誤'],
+        ans: '❌ 錯誤',
+        exp: '如果隔著太厚的物品或距離太遠，磁力無法穿透，磁鐵就無法吸引鐵製品了。'
+      },
+      {
+        q: '【是非題】圓形磁鐵只會和圓形磁鐵互相吸引或排斥，不能和長條形磁鐵互動。',
+        options: ['⭕ 正確', '❌ 錯誤'],
+        ans: '❌ 錯誤',
+        exp: '不管什麼形狀的磁鐵都有 N 極和 S 極，圓形磁鐵和長條形磁鐵靠近也會同極相斥、異極相吸！'
+      },
+      {
+        q: '【是非題】將磁鐵固定在玩具車上，利用「同極相斥」的特性，可以讓玩具車往前移動。',
+        options: ['⭕ 正確', '❌ 錯誤'],
+        ans: '⭕ 正確',
+        exp: '用另一塊磁鐵的相同磁極靠近車尾，同極相斥的推力就能推動玩具車前進！'
+      },
+      {
+        q: '【選擇題】三個磁鐵的一端分別是甲、乙、丙。甲和乙會相吸，乙和丙會相斥，請問甲和丙靠近會發生什麼現象？',
+        options: ['互相吸引', '互相排斥', '沒有任何反應', '先相吸再相斥'],
+        ans: '互相吸引',
+        exp: '乙和丙相斥代表它們是「同極」；既然甲和乙相吸（異極），那甲和丙也是異極，所以會互相吸引！'
+      },
+      {
+        q: '【選擇題】磁鐵隔著下列哪一樣東西，最可能「無法」吸引另一邊的鐵製迴紋針？',
+        options: ['一張薄墊板', '兩張圖畫紙', '一本厚厚的國語字典', '一層薄塑膠袋'],
+        ans: '一本厚厚的國語字典',
+        exp: '國語字典太厚了，磁鐵隔著太厚的物品會無法吸引鐵製品。'
+      },
+      {
+        q: '【選擇題】相同的迴紋針，甲磁鐵吸起 20 個，乙磁鐵吸起 10 個，哪一個磁鐵的磁力較強？',
+        options: ['甲磁鐵較強', '乙磁鐵較強', '兩個一樣強', '無法比較'],
+        ans: '甲磁鐵較強',
+        exp: '磁鐵可以吸起愈多相同的迴紋針，代表它的磁力愈強！'
+      },
+      {
+        q: '【選擇題】磁鐵置物盒後方的磁鐵，通常會加裝哪一種物品來增加可以吸住的重量？',
+        options: ['兩片鐵片', '兩張厚紙卡', '兩片塑膠片', '兩條棉線'],
+        ans: '兩片鐵片',
+        exp: '在磁鐵上加裝鐵片，鐵片會產生暫時磁性，大幅提升磁鐵的吸附力！'
+      },
+      {
+        q: '【選擇題】拿已知磁鐵的 S 極靠近未知磁鐵的一端，發現兩者「互相吸引」，表示未知磁鐵的這一端是什麼極？',
+        options: ['N 極', 'S 極', 'W 極', 'E 極'],
+        ans: 'N 極',
+        exp: '根據「異極相吸」，會和 S 極相吸的一定是 N 極！'
+      },
+      {
+        q: '【選擇題】下列哪一個日常用品「沒有」運用到磁鐵的特性？',
+        options: ['便利貼紙條', '磁性門擋', '皮包磁扣', '磁性螺絲起子'],
+        ans: '便利貼紙條',
+        exp: '便利貼是利用背面的黏膠貼住的，沒有用到磁鐵喔！'
+      },
+      {
+        q: '【選擇題】把數個環形磁鐵套入吸管中，要怎麼擺放才能讓磁鐵塔疊得「最高」？',
+        options: ['每個都同極相斥', '每個都異極相吸', '隨便放都一樣高', '只能放一顆'],
+        ans: '每個都同極相斥',
+        exp: '讓相鄰兩面都「同極相斥」，磁鐵會漂浮在空中，就能疊得最高！'
+      },
+      {
+        q: '【素養題｜安安的飛鏢探案①】安安發現飛鏢會黏在鏢靶上。調查結果如下表，請問飛鏢黏在鏢靶上的原因是什麼？',
+        table: true,
+        options: ['飛鏢上有磁鐵', '飛鏢上塗了雙面膠', '飛鏢和鏢靶有線連著', '飛鏢表面有吸盤'],
+        ans: '飛鏢上有磁鐵',
+        exp: '摸起來沒有黏黏的（排除雙面膠），且磁鐵可吸在鏢靶與飛鏢上，證明是利用磁力原理！'
+      },
+      {
+        q: '【素養題｜安安的飛鏢探案②】承上題，安安把這個飛鏢放在教室黑板上，發現飛鏢也能吸在黑板上，最可能的原因是什麼？',
+        options: ['黑板裡含有鐵的成分', '黑板的表面非常平坦', '黑板的顏色很深', '黑板塗了一層膠水'],
+        ans: '黑板裡含有鐵的成分',
+        exp: '磁鐵可以吸引鐵製品，飛鏢上的磁鐵能吸在黑板上，代表黑板內部含有鐵的成分！'
+      }
+    ];
+
+    let currentQuiz = [];
+    let answeredCount = 0;
+    let quizScore = 0;
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startQuiz() {
+      stopSpeech();
+      // 每次隨機抽 6 題
+      currentQuiz = shuffle(questionBank).slice(0, 6);
+      answeredCount = 0;
+      quizScore = 0;
+      document.getElementById('quiz-progress').textContent = '0 / 6';
+      document.getElementById('quiz-score').textContent = '0';
+      document.getElementById('quiz-summary').classList.add('hidden');
+
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = currentQuiz.map((item, idx) => {
+        const opts = item.options.length > 2 ? shuffle(item.options) : item.options;
+        const tableHtml = item.table ? `
+          <div class="my-3 overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm border-2 border-slate-700 bg-white">
+              <thead class="bg-rose-100 font-black">
+                <tr><th class="border border-slate-400 p-2">調查方法</th><th class="border border-slate-400 p-2">調查結果</th></tr>
+              </thead>
+              <tbody class="font-medium">
+                <tr><td class="border border-slate-400 p-2 font-bold">用手摸</td><td class="border border-slate-400 p-2">摸起來沒有黏黏的感覺。</td></tr>
+                <tr><td class="border border-slate-400 p-2 font-bold">用眼睛看</td><td class="border border-slate-400 p-2">飛鏢下方有一塊銀色的東西。</td></tr>
+                <tr><td class="border border-slate-400 p-2 font-bold">用磁鐵吸</td><td class="border border-slate-400 p-2">1. 磁鐵可吸在鏢靶上；2. 磁鐵的一端也可吸在飛鏢上。</td></tr>
+              </tbody>
+            </table>
+          </div>` : '';
+
+        return `
+          <div id="q-card-${idx}" class="p-4 sm:p-5 rounded-2xl bg-slate-50 border-2 border-slate-700 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <p class="font-black text-slate-800 text-base sm:text-lg">第 ${idx + 1} 題：${item.q}</p>
+              <button class="tts-btn shrink-0" onclick="speakText('第${idx + 1}題。${item.q.replace(/【.*?】/g, '')}')">🔊</button>
+            </div>
+            ${tableHtml}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="q-opts-${idx}">
+              ${opts.map(o => `
+                <button onclick="answerQuiz(${idx}, '${o}', this)" class="q-opt-btn text-left px-4 py-2.5 rounded-xl font-bold bg-white hover:bg-amber-50 border-2 border-slate-700 transition">
+                  ${o}
+                </button>
+              `).join('')}
+            </div>
+            <div id="q-exp-${idx}" class="hidden p-3 rounded-xl text-sm font-bold"></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function answerQuiz(idx, chosen, btnEl) {
+      const card = document.getElementById(`q-card-${idx}`);
+      if (card.dataset.done === 'true') return;
+      card.dataset.done = 'true';
+
+      const item = currentQuiz[idx];
+      const isCorrect = (chosen === item.ans);
+      const expDiv = document.getElementById(`q-exp-${idx}`);
+
+      // 鎖定該題所有按鈕並標示正確答案
+      card.querySelectorAll('.q-opt-btn').forEach(b => {
+        b.disabled = true;
+        b.classList.remove('hover:bg-amber-50');
+        if (b.textContent.trim() === item.ans) {
+          b.classList.remove('bg-white');
+          b.classList.add('bg-emerald-100', 'border-emerald-600', 'text-emerald-900');
+        }
+      });
+
+      if (isCorrect) {
+        quizScore += Math.round(100 / 6);
+        expDiv.className = 'p-3 rounded-xl text-sm font-bold bg-emerald-50 border-2 border-emerald-500 text-emerald-900';
+        expDiv.innerHTML = `✅ 答對了！解析：${item.exp}`;
+      } else {
+        btnEl.classList.remove('bg-white');
+        btnEl.classList.add('bg-rose-100', 'border-mag-red', 'text-rose-900');
+        expDiv.className = 'p-3 rounded-xl text-sm font-bold bg-rose-50 border-2 border-mag-red text-rose-900';
+        expDiv.innerHTML = `❌ 再加油！正確答案是「${item.ans}」。解析：${item.exp}`;
+      }
+      expDiv.classList.remove('hidden');
+
+      answeredCount++;
+      const displayScore = answeredCount === 6 && quizScore >= 99 ? 100 : quizScore;
+      document.getElementById('quiz-progress').textContent = `${answeredCount} / 6`;
+      document.getElementById('quiz-score').textContent = displayScore;
+
+      if (answeredCount === 6) {
+        const sum = document.getElementById('quiz-summary');
+        const title = document.getElementById('quiz-summary-title');
+        const desc = document.getElementById('quiz-summary-desc');
+        sum.classList.remove('hidden');
+        if (displayScore === 100) {
+          title.textContent = '🏆 滿分 100 分！磁鐵大師就是你！';
+          desc.textContent = '你已經完全掌握三上自然《單元 4：磁鐵》的所有觀念囉！';
+        } else if (displayScore >= 66) {
+          title.textContent = `👏 太棒了！獲得 ${displayScore} 分！`;
+          desc.textContent = '大部分觀念都很清楚，看看錯題解析，再抽 6 題挑戰滿分吧！';
+        } else {
+          title.textContent = `💪 獲得 ${displayScore} 分，繼續加油！`;
+          desc.textContent = '建議回到「磁力實驗室」和「考前 10 分鐘」複習一下，再來挑戰喔！';
+        }
+      }
+    }
+
+    /* ============================================================
+       7. 頁面載入初始化
+    ============================================================ */
+    window.onload = function () {
+      renderClassroomGrid();
+      updateBarrierExp();
+      drawSimMagnets();
+      initDetective();
+      renderLifeCards();
+      switchPedia(0);
+      startQuiz();
+    };
+  </script>
+</body>
+</html>
